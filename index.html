@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Interlude · Steve Madden × Gully Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Mukta:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/slat/slat-flip.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+
+<header class="hdr">
+  <div class="hdr__in">
+    <a href="#top" class="hdr__logo" aria-label="Steve Madden × Gully Labs"><img src="assets/header-lockup.svg" alt="Steve Madden × Gully Labs"></a>
+    <div class="hdr__nav">
+      <a href="#shop">Shop all</a>
+      <span class="hdr__cart">Cart <span class="bag" id="bag">0</span></span>
+    </div>
+  </div>
+</header>
+
+<section id="top" class="hero">
+  <div class="hero__in">
+    <div class="ag" id="ag">
+      <div class="ag__row ag__a"><img src="assets/gl-logo-butter.png" alt="Gully Labs" class="ag__gl"><span class="rule"></span><span class="ag__sm">STEVE MADDEN</span></div>
+      <div class="ag__row ag__b" aria-hidden="true"><span class="ag__sm">STEVE MADDEN</span><span class="rule"></span><img src="assets/gl-logo-butter.png" alt="" class="ag__gl"></div>
+    </div>
+    <div class="hero__stage"><div data-slat-hero style="--slat-hero-height:100%"></div></div>
+    <div class="hero__foot"><span class="rule"></span><img src="assets/interlude/wm-interlude-cream.png" alt="Interlude" class="hero__wm"><span class="rule"></span></div>
+  </div>
+</section>
+
+<section class="two">
+  <div class="two__in">
+    <div class="taxi" id="taxi">
+      <div class="taxi__imgs" id="taxiImgs"><img src="assets/interlude/taxi-mumbai.png" alt="Mumbai kaali-peeli taxi in line art" id="taxiMum"><img src="assets/interlude/taxi-nyc.png" alt="New York cab in line art" id="taxiNyc"></div>
+      <div class="taxi__rule"></div>
+      <div class="taxi__lab"><span>MUMBAI</span><span>NEW YORK</span></div>
+    </div>
+    <div class="two__txt">
+      <h2><span>Two cities.</span> <span>Two cultures.</span><br><span class="crim">One Interlude.</span></h2>
+      <p class="lead">Born from the streets of New York and reimagined in the Mumbai lanes, The Interlude celebrates the two distinct worlds finding common ground.</p>
+      <p class="sub">Marking 15 years of Steve Madden in India, this collaboration is a nod to the past and a step towards the next.</p>
+    </div>
+  </div>
+</section>
+
+<section id="shop" class="shop">
+  <div class="wrap head"><div><div class="eyebrow">THE COLLECTION</div><h2 class="h2">Fifteen pairs,<br>four silhouettes</h2></div></div>
+  <div class="bar"><div class="bar__in">
+    <div class="tabs" id="tabs"></div>
+    <button class="link" data-chart>Size chart</button>
+  </div></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="craft">
+  <div class="wrap head"><div><div class="eyebrow coral">ROOTED IN THE JUTTI</div><h2 class="h2 cream">The craft</h2></div></div>
+  <div class="craft__row x" id="craft"></div>
+</section>
+
+<section class="look">
+  <div class="wrap"><div class="look__head"><div><div class="eyebrow">CONSTRUCTED REALITIES</div><h2 class="h2">The lookbook</h2></div></div></div>
+  <div class="look__row x" id="look"></div>
+</section>
+
+<section class="faq">
+  <div class="faq__in">
+    <h2 class="h2">Have questions?</h2>
+    <div class="faq__list" id="faq"></div>
+  </div>
+</section>
+
+<div class="scrim" id="qScrim"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet__top"><div><div class="sheet__name" id="qName"></div><div class="sheet__meta" id="qMeta"></div></div><button class="x-btn" id="qClose" aria-label="Close">×</button></div>
+  <div class="sheet__row"><span>Select a size</span><button class="link sm" data-chart>Size chart</button></div>
+  <div class="sizes" id="sizes"></div>
+</div>
+
+<div class="scrim" id="cScrim"></div>
+<div class="chart" id="chart" role="dialog" aria-label="Size chart">
+  <div class="sheet__top"><div class="chart__t">Size chart</div><button class="x-btn" id="cClose" aria-label="Close">×</button></div>
+  <div class="ctabs" id="ctabs"></div>
+  <div class="ctable" id="ctable"></div>
+  <div class="chart__how"><b>How to measure</b><span>Stand on a sheet of paper and mark your heel and longest toe. Measure the distance in cm and match it to the chart. If you are between sizes, size up.</span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+</div>
+<script src="assets/slat/content.js"></script>
+<script src="assets/slat/slat-flip.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
