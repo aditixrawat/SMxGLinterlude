@@ -124,3 +124,12 @@ img{display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .taxi__wm{height:clamp(28px,3.4vw,48px);width:auto;display:block;align-self:center;margin-bottom:6px}
+
+/* hero: no logo strip, no frame lines */
+.ag{display:none}
+.hero__stage{border-left:0;border-right:0}
+/* mobile: run the slat hero edge to edge */
+@media(max-width:699px){
+.hero{padding:0}
+.hero__stage{margin:0}
+}
