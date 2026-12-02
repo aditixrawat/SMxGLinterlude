@@ -106,7 +106,9 @@
     var tiltOn = false, tiltAsked = false;
     var coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
     function startTilt() { if (tiltOn) return; tiltOn = true; root.addEventListener('deviceorientation', onTilt); }
-    var needsPerm = !!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function');
+    /* the permission prompt + button are iOS-only; Android never shows them */
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (!/Android/.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var needsPerm = isIOS && !!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function');
     var tiltBtn = null;
     function hideBtn() { if (tiltBtn) { tiltBtn.remove(); tiltBtn = null; } }
     function enableTilt() {
@@ -131,7 +133,7 @@
     }
     var onDown = function (e) { if (!gyro) setX(e.clientX - el.getBoundingClientRect().left); };
     /* start straight away where no permission is needed; on iOS wait for the first tap */
-    if (!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) enableTilt();
+    if (!needsPerm) enableTilt();
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerleave', onLeave);
