@@ -7,7 +7,7 @@ window.SLAT_HERO_CONTENT = {
   label: 'An Ode to India',
   maxWidth: 1000, // px: widest a face is drawn on large screens
   faces: [
-    { src: 'assets/slat/art-a.png', aspect: 1263 / 651,       bg: '#78233A' }, // An Ode to India
-    { src: 'assets/slat/asset-combo.png', aspect: 1968 / 785,   bg: '#FDF7B3' }  // brand asset
+    { src: 'assets/slat/an-ode-to-india-striped.svg', aspect: 314.9 / 124.1, bg: '#FDF7B3' }, // An Ode to India
+    { src: 'assets/slat/asset-combo.png', aspect: 1968 / 785,   bg: '#78233A' }  // brand asset
   ]
 };
