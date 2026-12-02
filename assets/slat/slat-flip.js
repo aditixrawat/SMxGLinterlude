@@ -106,17 +106,29 @@
     var tiltOn = false, tiltAsked = false;
     var coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
     function startTilt() { if (tiltOn) return; tiltOn = true; root.addEventListener('deviceorientation', onTilt); }
+    var needsPerm = !!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function');
+    var tiltBtn = null;
+    function hideBtn() { if (tiltBtn) { tiltBtn.remove(); tiltBtn = null; } }
     function enableTilt() {
-      if (tiltOn || !root.DeviceOrientationEvent || !coarse) return;
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        /* iOS 13+: permission can only be requested from a tap, and is asked once per page load */
-        if (tiltAsked) return; tiltAsked = true;
-        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') startTilt(); }).catch(function () { tiltAsked = false; });
+      if (tiltOn || tiltAsked || !root.DeviceOrientationEvent || !coarse) return;
+      if (needsPerm) {
+        /* iOS 13+: must be called from a real tap. Keep the button if it fails so the user can retry. */
+        tiltAsked = true;
+        DeviceOrientationEvent.requestPermission().then(function (r) {
+          tiltAsked = false;
+          if (r === 'granted') { startTilt(); hideBtn(); cleanup(); } else { hideBtn(); cleanup(); } /* denied: stop asking, touch-drag still works */
+        }).catch(function () { tiltAsked = false; /* not a valid gesture: wait for the next tap */ });
       } else startTilt(); /* Android and others: no prompt needed (HTTPS required) */
     }
-    /* first tap anywhere on the page counts as the gesture iOS needs */
-    var onGesture = function () { enableTilt(); if (tiltOn || tiltAsked) { document.removeEventListener('touchend', onGesture, true); document.removeEventListener('click', onGesture, true); } };
-    if (coarse) { document.addEventListener('touchend', onGesture, true); document.addEventListener('click', onGesture, true); }
+    /* iOS: any real tap on the page, or the on-screen button, asks for motion access */
+    var onGesture = function () { enableTilt(); };
+    function cleanup() { document.removeEventListener('click', onGesture, true); document.removeEventListener('touchend', onGesture, true); }
+    if (coarse && needsPerm) {
+      document.addEventListener('click', onGesture, true); document.addEventListener('touchend', onGesture, true);
+      tiltBtn = document.createElement('button'); tiltBtn.type = 'button'; tiltBtn.className = 'slat-hero__tilt'; tiltBtn.textContent = 'Tap to enable tilt';
+      tiltBtn.addEventListener('click', function (e) { e.stopPropagation(); enableTilt(); });
+      el.appendChild(tiltBtn);
+    }
     var onDown = function (e) { if (!gyro) setX(e.clientX - el.getBoundingClientRect().left); };
     /* start straight away where no permission is needed; on iOS wait for the first tap */
     if (!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) enableTilt();
@@ -135,7 +147,7 @@
 
     return { el: el, destroy: function () {
       dead = true; ro.disconnect(); io.disconnect();
-      root.removeEventListener('deviceorientation', onTilt); document.removeEventListener('touchend', onGesture, true); document.removeEventListener('click', onGesture, true); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onKey);
+      root.removeEventListener('deviceorientation', onTilt); cleanup(); hideBtn(); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onKey);
       stage.remove();
     } };
   }

@@ -9,3 +9,4 @@
 .slat-hero__strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
 .slat-hero__face { position: absolute; left: 0; top: 0; height: 100%; backface-visibility: hidden; overflow: hidden; background-repeat: no-repeat; }
 .slat-hero__sh { position: absolute; inset: 0; opacity: 0; background: #000; pointer-events: none; }
+.slat-hero__tilt { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; padding: 9px 16px; border-radius: 60px; border: 1px solid rgba(253,247,179,.7); background: rgba(78,20,36,.82); color: #FDF7B3; font: 700 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; touch-action: manipulation; }
