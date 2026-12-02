@@ -91,21 +91,35 @@
         setX(clamp(cur + (e.key === 'ArrowRight' ? 1 : -1) * vw * 0.12, 0, vw));
       }
     };
+    /* Gyroscope: left/right tilt (gamma) steers the slats on touch devices. */
+    var TILT_RANGE = 25, lx = null;
     var onTilt = function (e) {
       if (e.gamma === null || e.gamma === undefined) return;
-      var o = (root.screen && root.screen.orientation && root.screen.orientation.angle) || 0, g = o === 90 ? -e.beta : o === -90 || o === 270 ? e.beta : e.gamma;
-      gyro = true; setX(vw * (0.5 + clamp(g / 30, -1, 1) * 0.5));
+      var o = (root.screen && root.screen.orientation && root.screen.orientation.angle);
+      if (o === undefined || o === null) o = root.orientation || 0;
+      var g = o === 90 ? -e.beta : (o === -90 || o === 270) ? e.beta : e.gamma;
+      if (g === null || g === undefined) return;
+      var x = vw * (0.5 + clamp(g / TILT_RANGE, -1, 1) * 0.5);
+      lx = lx === null ? x : lx + (x - lx) * 0.25; /* low-pass filter: removes sensor jitter */
+      gyro = true; setX(lx);
     };
-    var tiltOn = false;
+    var tiltOn = false, tiltAsked = false;
+    var coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
+    function startTilt() { if (tiltOn) return; tiltOn = true; root.addEventListener('deviceorientation', onTilt); }
     function enableTilt() {
-      if (tiltOn || !root.DeviceOrientationEvent || !(root.matchMedia && root.matchMedia('(pointer: coarse)').matches)) return;
-      var go = function () { tiltOn = true; root.addEventListener('deviceorientation', onTilt); };
+      if (tiltOn || !root.DeviceOrientationEvent || !coarse) return;
       if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') go(); }).catch(function () {});
-      } else go();
+        /* iOS 13+: permission can only be requested from a tap, and is asked once per page load */
+        if (tiltAsked) return; tiltAsked = true;
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') startTilt(); }).catch(function () { tiltAsked = false; });
+      } else startTilt(); /* Android and others: no prompt needed (HTTPS required) */
     }
-    var onDown = function (e) { if (e.pointerType !== 'mouse') enableTilt(); if (!gyro) setX(e.clientX - el.getBoundingClientRect().left); };
-    enableTilt();
+    /* first tap anywhere on the page counts as the gesture iOS needs */
+    var onGesture = function () { enableTilt(); if (tiltOn || tiltAsked) { document.removeEventListener('touchend', onGesture, true); document.removeEventListener('click', onGesture, true); } };
+    if (coarse) { document.addEventListener('touchend', onGesture, true); document.addEventListener('click', onGesture, true); }
+    var onDown = function (e) { if (!gyro) setX(e.clientX - el.getBoundingClientRect().left); };
+    /* start straight away where no permission is needed; on iOS wait for the first tap */
+    if (!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) enableTilt();
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerleave', onLeave);
@@ -121,7 +135,7 @@
 
     return { el: el, destroy: function () {
       dead = true; ro.disconnect(); io.disconnect();
-      root.removeEventListener('deviceorientation', onTilt); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onKey);
+      root.removeEventListener('deviceorientation', onTilt); document.removeEventListener('touchend', onGesture, true); document.removeEventListener('click', onGesture, true); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onKey);
       stage.remove();
     } };
   }
