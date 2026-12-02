@@ -1,0 +1,11 @@
+/* MECHANISM styles. Size the hero with --slat-hero-height on the element or a parent. */
+.slat-hero { position: relative; width: 100%; height: var(--slat-hero-height, 100vh); overflow: hidden;
+  touch-action: pan-y; /* vertical swipes still scroll the page; horizontal drags drive the slats */
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: var(--slat-hero-bg, #5b262a); }
+@supports (height: 100svh) { .slat-hero { height: var(--slat-hero-height, 100svh); } }
+@media (hover: hover) and (pointer: fine) { .slat-hero { cursor: ew-resize; } }
+.slat-hero:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.slat-hero__stage { position: absolute; inset: 0; overflow: hidden; perspective: 1500px; perspective-origin: 50% 50%; }
+.slat-hero__strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.slat-hero__face { position: absolute; left: 0; top: 0; height: 100%; backface-visibility: hidden; overflow: hidden; background-repeat: no-repeat; }
+.slat-hero__sh { position: absolute; inset: 0; opacity: 0; background: #000; pointer-events: none; }
