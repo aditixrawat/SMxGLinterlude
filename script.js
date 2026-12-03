@@ -24,7 +24,25 @@ var CHART={
  WOMEN:[['UK3','36','5','22.5'],['UK4','37','6','23.3'],['UK5','38','7','24.1'],['UK6','39','8','24.9'],['UK7','40','9','25.7'],['UK8','41','10','26.5']],
  MEN:[['UK6','40','7','24.9'],['UK7','41','8','25.7'],['UK8','42','9','26.5'],['UK9','43','10','27.3'],['UK10','44','11','28.2'],['UK11','45','12','29.0']]
 };
-var VARIANTS=[];PRODUCTS.forEach(function(p){p.colours.forEach(function(c){VARIANTS.push({key:p.id+'-'+c[2],pid:p.id,name:p.name,type:p.type,g:p.g,colour:c[0],hex:c[1],file:c[2]})})});
+/* pricing, colour names and product names: from the Final SM<>SKU sheet */
+var SHEET={
+ 'nivaan-m-brown':{c:'Chocolate',p:'₹10,999',n:'Gully Labs X Steve Madden - NIVAAN ( Chocolate )'},
+ 'nivaan-m-taupe':{c:'Off White/Beige',p:'₹10,999',n:'Gully Labs X Steve Madden - NIVAAN ( Beige )'},
+ 'nivaan-w-chalk-taupe':{c:'Taupe/Beige',p:'₹10,999',n:'Gully Labs X Steve Madden - NIVAAN For Women ( Taupe )'},
+ 'nivaan-w-cherry':{c:'Burgundy',p:'₹10,999',n:'Gully Labs X Steve Madden - NIVAAN For Women ( Burgundy )'},
+ 'reyan-w-cherry':{c:'Burgundy',p:'₹11,999',n:'Gully Labs X Steve Madden - REYAN For Women ( Burgundy )'},
+ 'reyan-w-clay':{c:'Clay',p:'₹11,999',n:'Gully Labs X Steve Madden - REYAN For Women ( Clay )'},
+ 'reyan-m-brown':{c:'Chocolate',p:'₹11,999',n:'Gully Labs X Steve Madden - REYAN ( Chocolate )'},
+ 'reyan-m-chalk':{c:'Off White/Beige',p:'₹11,999',n:'Gully Labs X Steve Madden - REYAN ( Beige )'},
+ 'reyan-m-olive':{c:'Dark Olive',p:'₹11,999',n:'Gully Labs X Steve Madden - REYAN ( Dark Olive )'},
+ 'lasya-champagne':{c:'Champagne',p:'₹9,999',n:'Gully Labs X Steve Madden - LASYA For Women ( Champagne )'},
+ 'lasya-butter':{c:'Yellow',p:'₹9,999',n:'Gully Labs X Steve Madden - LASYA For Women ( Yellow )'},
+ 'lasya-black-patent':{c:'Black Crinkle',p:'₹9,999',n:'Gully Labs X Steve Madden - LASYA For Women ( Black Crinkle )'},
+ 'lasya-cherry-patent':{c:'Burgundy',p:'₹9,999',n:'Gully Labs X Steve Madden - LASYA For Women ( Burgundy )'},
+ 'aanya-chalk':{c:'Cream/Black',p:'₹10,999',n:'Gully Labs X Steve Madden - AANYA For Women ( Black )'},
+ 'aanya-champagne':{c:'Champagne',p:'₹10,999',n:'Gully Labs X Steve Madden - AANYA For Women ( Champagne )'}
+};
+var VARIANTS=[];PRODUCTS.forEach(function(p){p.colours.forEach(function(c){var d=SHEET[c[2]]||{};VARIANTS.push({key:p.id+'-'+c[2],pid:p.id,name:p.name,type:p.type,g:p.g,colour:d.c||c[0],hex:c[1],file:c[2],price:d.p||PRICE,full:d.n||p.name,ecom:c[2]!=='lasya-butter'})})});
 var $=function(id){return document.getElementById(id)};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 var tab='ALL',chartG='WOMEN',quick=null,cart=0,toastT;
@@ -34,12 +52,16 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener
 
 /* shop */
 function renderTabs(){var w=$('tabs');w.innerHTML='';[['ALL','All'],['WOMEN','Women'],['MEN','Men']].forEach(function(t){var b=el('button','tab'+(tab===t[0]?' on':''),t[1]);b.onclick=function(){tab=t[0];renderTabs();renderGrid()};w.appendChild(b)})}
-function renderGrid(){var g=$('grid');g.innerHTML='';VARIANTS.filter(function(v){return tab==='ALL'||v.g===tab}).forEach(function(v){
- var draft=v.pid.indexOf('reyan')===0&&v.file!=='reyan-m-chalk';
+/* silhouette buttons: tap one to browse that style, tap again to see all */
+var SILS=[['lasya','Lasya · Ballerina','ribbon-flat'],['nivaan','Nivaan · Mule','sneaker-mule'],['reyan','Reyan · Sneaker','crochet-sneaker'],['aanya','Aanya · Ballerina Mule','slingback-flat']],sil=null;
+function renderSil(){var w=$('sils');w.innerHTML='';SILS.forEach(function(s){var b=el('button','sil__b'+(sil===s[0]?' on':''),'<span class="sil__ic" style="--ic:url(assets/silhouettes/'+s[2]+'.svg)"></span>');b.setAttribute('aria-label',s[1]);b.setAttribute('aria-pressed',sil===s[0]?'true':'false');b.title=s[1];b.onclick=function(){sil=sil===s[0]?null:s[0];renderSil();renderGrid()};w.appendChild(b)})}
+function renderGrid(){var g=$('grid');g.innerHTML='';var list=VARIANTS.filter(function(v){return(tab==='ALL'||v.g===tab)&&(!sil||v.pid.split('-')[0]===sil)});
+ if(!list.length)g.appendChild(el('p','grid__empty','No pairs in this silhouette for '+(tab==='MEN'?'men':'women')+' yet. Try another style or choose All.'));
+ list.forEach(function(v){
  var a=el('article','card');
- a.innerHTML='<div class="card__img"><img src="'+IMG(v.file)+'" alt="'+v.name+' in '+v.colour+'" loading="lazy"><div class="card__tag"><span>SM × GL</span>'+(draft?'<i>Render pending</i>':'')+'</div></div><div class="card__info"><div class="card__r"><span class="card__n">'+v.name+'</span><span class="card__p">'+PRICE+'</span></div><div class="card__r"><div class="card__c"><span class="dot" style="background:'+v.hex+'"></span>'+v.colour+'</div><button class="add">Add</button></div></div>';
+ a.innerHTML='<div class="card__img'+(v.ecom?' ecom':'')+'">'+(v.ecom?'<img src="assets/ecom/'+v.file+'-1.jpg" alt="'+v.full+'" loading="lazy" width="1000" height="1000"><img class="alt" src="assets/ecom/'+v.file+'-2.jpg" alt="" loading="lazy" width="1000" height="1000">':'<img src="'+IMG(v.file)+'" alt="'+v.full+'" loading="lazy">')+'</div><div class="card__info"><div class="card__n">'+v.full+'</div><div class="card__p">'+v.price+'</div><div class="card__r"><div class="card__c"><span class="dot" style="background:'+v.hex+'"></span>'+v.colour+'</div><button class="add">Add</button></div></div>';
  a.querySelector('.add').onclick=function(){openQuick(v)};g.appendChild(a)})}
-renderTabs();renderGrid();
+renderTabs();renderSil();renderGrid();
 
 /* craft */
 CRAFT.forEach(function(c){var a=el('article','cc');a.innerHTML='<div class="cc__img"><img src="'+IMG(c.img)+'" alt="'+c.t+'" style="object-position:'+c.origin+';transform:scale('+c.zoom+');transform-origin:'+c.origin+'"></div><div class="cc__t"><div class="cc__n">'+c.n+' / 03</div><div class="cc__h">'+c.t+'</div><div class="cc__d">'+c.d+'</div></div>';$('craft').appendChild(a)});
@@ -51,7 +73,7 @@ CRAFT.forEach(function(c){var a=el('article','cc');a.innerHTML='<div class="cc__
 FAQS.forEach(function(f,i){var d=el('div','fq'+(i===0?' open':''));d.innerHTML='<button><span>'+f.q+'</span><b>'+(i===0?'−':'+')+'</b></button><p>'+f.a+'</p>';d.querySelector('button').onclick=function(){var o=d.classList.contains('open');document.querySelectorAll('.fq').forEach(function(x){x.classList.remove('open');x.querySelector('b').textContent='+'});if(!o){d.classList.add('open');d.querySelector('b').textContent='−'}};$('faq').appendChild(d)});
 
 /* quick add */
-function openQuick(v){quick=v;$('qName').textContent=v.name;$('qMeta').textContent=v.colour+' · '+PRICE;var s=$('sizes');s.innerHTML='';(v.g==='MEN'?M:W).forEach(function(z){var b=el('button','',z);b.onclick=function(){cart++;var bg=$('bag');bg.textContent=cart;bg.classList.add('on');closeQuick();toast('Added '+v.name+', '+v.colour+', '+z)};s.appendChild(b)});$('sheet').classList.add('on');$('qScrim').classList.add('on')}
+function openQuick(v){quick=v;$('qName').textContent=v.full;$('qMeta').textContent=v.colour+' · '+v.price;var s=$('sizes');s.innerHTML='';(v.g==='MEN'?M:W).forEach(function(z){var b=el('button','',z);b.onclick=function(){cart++;var bg=$('bag');bg.textContent=cart;bg.classList.add('on');closeQuick();toast('Added '+v.full+', '+z)};s.appendChild(b)});$('sheet').classList.add('on');$('qScrim').classList.add('on')}
 function closeQuick(){$('sheet').classList.remove('on');$('qScrim').classList.remove('on')}
 $('qClose').onclick=closeQuick;$('qScrim').onclick=closeQuick;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2400)}
