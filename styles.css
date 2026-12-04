@@ -11,7 +11,7 @@ img{display:block}
 .hdr__in{max-width:1320px;margin:0 auto;padding:24px 20px;display:flex;align-items:last baseline;justify-content:space-between;gap:12px}
 .hdr__logo{display:block}.hdr__logo img{display:block;height:44px;width:auto}
 /* Follows the design reference. Logo is 44px tall; measured on the reference, SHOP ALL's baseline sits 42% of the way down the logo and CART's baseline 90% (centred on the STEVE and MADDEN rows). Baselines are locked to the logo, not to font metrics: CART's baseline is aligned to the logo's bottom edge (align-items: last baseline), then the nav is lifted 4.2px (10% of the logo), and line-height 21.2px (the 48% between the two baselines) spaces the lines. The negative bottom margin only trims the line-box space below the text. */
-.hdr__nav{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 -7.2px;position:relative;top:-4.6px;font-size:12px;line-height:21.2px;text-transform:uppercase}
+.hdr__nav{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 -7.2px;position:relative;top:-5.9px;font-size:15px;line-height:21.2px;text-transform:uppercase}
 .hdr__nav a{color:var(--butter)}
 .hdr__cart{display:flex;align-items:center;gap:8px;cursor:pointer}
 .hdr__nav a:hover,.hdr__cart:hover{font-weight:700}
@@ -35,13 +35,15 @@ img{display:block}
 .taxi{position:relative;aspect-ratio:16/10;overflow-x:clip;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .taxi__imgs{width:86%;align-self:center;display:grid;transition:transform .15s linear}
 .taxi__imgs img{grid-area:1/1;width:100%;aspect-ratio:5/2;object-fit:contain;object-position:center bottom}
+/* New York cab: scaled and lifted so its wheels and body base sit exactly on the India taxi's, which makes the cross-fade read as one car turning into another. Values measured from the two drawings; keep NK/NX in script.js in step. */
+#taxiNyc{transform-origin:0 100%;transform:translate(-.1%,-5.5%) scale(.978)}
 .taxi__rule{height:1px;background:rgba(120,35,58,.35)}
 .taxi__lab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;font-weight:700;color:var(--burg)}
 .two__txt{display:flex;flex-direction:column;gap:22px;max-width:520px}
 .two h2{margin:0;font-family:var(--disp);font-weight:900;font-size:clamp(34px,4cqw,56px);line-height:.96;color:var(--burg);text-transform:uppercase}
 .two h2 span{white-space:nowrap}.crim{color:var(--crim)}
 .lead{margin:0;font-size:clamp(17px,1.6cqw,20px);line-height:1.55;text-wrap:pretty}
-.sub{margin:0;font-size:15px;line-height:1.65;color:rgba(78,20,36,.82);text-wrap:pretty}
+.sub{margin:0;font-size:clamp(17px,1.6cqw,20px);line-height:1.65;color:rgba(78,20,36,.82);text-wrap:pretty}
 /* both intro paragraphs: Helvetica, same weight and colour */
 .lead,.sub{font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;font-weight:400;color:var(--ink)}
 .shop{background:var(--cream);padding:clamp(72px,9cqw,120px) 0 clamp(72px,9cqw,112px)}
@@ -54,10 +56,10 @@ img{display:block}
 .bar{position:sticky;top:76px;z-index:20;background:rgba(250,246,227,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-top:28px;border-top:1px solid rgba(78,20,36,.12);border-bottom:1px solid rgba(78,20,36,.12)}
 .bar__in{max-width:1320px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tabs{display:flex;gap:2px}
-.tab{height:40px;padding:0 18px;border-radius:60px;border:none;background:transparent;color:var(--burg);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.tab{height:44px;padding:0 18px;border-radius:60px;border:none;background:transparent;color:var(--burg);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
 .tab.on{background:var(--burg);color:var(--butter)}
-.link{height:40px;padding:0;border:none;background:none;font-size:12px;font-weight:700;color:var(--burg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.link.sm{height:32px}
+.link{height:44px;padding:0;border:none;background:none;font-size:12px;font-weight:700;color:var(--burg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link.sm{height:44px}
 .grid{max-width:1320px;margin:0 auto;padding:28px 20px 0;display:grid;gap:clamp(32px,4cqw,48px) clamp(12px,1.4cqw,20px);grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 6px),max(calc(33.333% - 14px),230px)),1fr))}
 .card{display:flex;flex-direction:column;min-width:0}
 .card__img{position:relative;aspect-ratio:1/1;background:#EEEEEE;overflow:hidden}
@@ -65,7 +67,7 @@ img{display:block}
 @media(hover:hover){.card:hover .card__img img{transform:scale(1.05)}}
 .card__tag{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;font-weight:700;color:rgba(120,35,58,.75)}
 .card__tag i{font-style:normal;letter-spacing:.06em;font-weight:400}
-.card__info{display:flex;flex-direction:column;gap:6px;padding-top:16px}
+.card__info{display:flex;flex-direction:column;gap:6px;padding-top:16px;flex:1}
 .card__r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .card__n{font-size:13px;letter-spacing:.02em;font-weight:700;line-height:1.35}
 .card__p{font-size:13px}
@@ -73,12 +75,15 @@ img{display:block}
 .dot{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(78,20,36,.2);flex:none}
 .add{flex:none;height:32px;padding:0;background:none;border:none;border-bottom:1px solid rgba(120,35,58,.45);color:var(--burg);font-size:11px;letter-spacing:.14em;font-weight:700;cursor:pointer;text-transform:uppercase}
 .add:hover{color:var(--crim);border-color:var(--crim)}
+.add{position:relative}.add::before{content:'';position:absolute;inset:-7px -12px} /* invisible padding: the visible button stays small, the tap area becomes 46px tall */
+.add:focus-visible{outline:2px solid var(--crim);outline-offset:3px}
 .craft{background:var(--burg);color:var(--butter);padding:clamp(72px,9cqw,128px) 0}
 .x{scrollbar-width:none}.x::-webkit-scrollbar{display:none}
 .craft__row{max-width:1320px;margin:clamp(36px,4cqw,56px) auto 0;padding:0 20px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(82%,250px),1fr);gap:clamp(12px,1.6cqw,20px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px}
 .cc{scroll-snap-align:start;display:flex;flex-direction:column;min-width:0}
 .cc__img{position:relative;aspect-ratio:4/5;overflow:hidden;background:#F1EBDD}
 .cc__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.cc__img.photo img{mix-blend-mode:normal}
 .cc__img::after{content:"";position:absolute;inset:12px;border:1px solid rgba(120,35,58,.25);pointer-events:none}
 .cc__t{display:flex;flex-direction:column;gap:10px;padding:22px 2px 0;border-top:1px solid rgba(253,247,179,.35);margin-top:18px}
 .cc__n{font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--coral)}
@@ -159,3 +164,17 @@ img{display:block}
 .card__img.ecom img{left:0;top:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}
 .card__img.ecom img.alt{opacity:0;transition:opacity .35s ease}
 @media(hover:hover){.card:hover .card__img.ecom img{transform:none}.card:hover .card__img.ecom img.alt{opacity:1}}
+
+
+/* Cards in one row share their rows (photo, name, price, colour + Add) so everything lines up even when names wrap onto different numbers of lines. Browsers without subgrid keep the flex layout above, with the button pinned to the bottom. */
+.card .card__r{margin-top:auto}
+@supports (grid-template-rows:subgrid){
+.grid{row-gap:0}
+.card{display:grid;grid-template-rows:subgrid;grid-row:span 4;padding-bottom:clamp(32px,4cqw,48px)}
+.card__info{display:contents}
+.card__n{padding-top:16px}
+.card__p{padding-top:6px}
+.card__r{padding-top:6px;align-self:start}
+.card .card__r{margin-top:0}
+}
+
