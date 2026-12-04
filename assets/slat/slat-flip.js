@@ -10,7 +10,8 @@
     el.style.setProperty('--slat-hero-bg', C.faces[0].bg);
 
     var strips = [], vw = 0, vh = 0, mx = null, hint = null, last = 0, visible = false, running = false, dead = false, built = false, interacted = false, gyro = false;
-    var STIFF = 0.07, DAMP = 0.8, WAVE = 0.55, SWING = 30;
+    var curBg = C.faces[0].bg;
+    var STIFF = 0.07, DAMP = 0.8, WAVE = 0.55, SWING = 30, SWING_FULL = 45, PERSP = 1500; /* left (Ode to India): -15deg; right (logo): -90deg plus a per-strip aim at the viewer (PERSP matches the css perspective) so the logo lies flat with no slivers of the other face */
     var reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
@@ -57,24 +58,31 @@
 
     function step() {
       var moved = false;
+      var kk = mx === null ? 0 : clamp(((mx / vw) * 2 - 1) * 1.5, -1, 1);
       for (var i = 0; i < strips.length; i++) {
         var st = strips[i], tgt = -45;
-        if (mx !== null) tgt = -45 - clamp(((mx / vw) * 2 - 1) * 1.5, -1, 1) * SWING;
+        if (mx !== null) { tgt = -45 - kk * (kk > 0 ? SWING_FULL : SWING); if (kk > 0) tgt -= kk * Math.atan((st.cx - vw / 2) / PERSP) * 180 / Math.PI; }
         var d = mx === null ? 0.5 : Math.abs(st.cx - mx) / vw;
         st.vel = st.vel * DAMP + (tgt - st.ang) * STIFF * (1 - WAVE * d);
         if (reduce) { st.ang = tgt; st.vel = 0; } else st.ang += st.vel;
         if (Math.abs(st.vel) > 0.005 || Math.abs(tgt - st.ang) > 0.05) moved = true;
         st.el.style.transform = 'rotateY(' + st.ang.toFixed(2) + 'deg)';
+        var va = Math.atan((st.cx - vw / 2) / PERSP) * 180 / Math.PI * Math.max(0, kk); /* the logo-side strips are aimed at the viewer, so light them relative to the line of sight: a face aimed at the viewer is lit evenly all across */
         for (var j = 0; j < 4; j++) {
           var f = st.faces[j];
           if (f.m) { /* the strip pivots behind its front face, which slides each image sideways; shift the image the other way so it stays centred */
             var rad = st.ang * Math.PI / 180, sh = (st.w / 2) * (f.m.k === 0 ? Math.sin(rad) : Math.cos(rad));
             f.f.style.backgroundPosition = (f.m.bx - sh).toFixed(1) + 'px ' + f.m.by + 'px';
           }
-          var wd = (((f.ang + st.ang) % 360) + 540) % 360 - 180;
+          var wd = (((f.ang + st.ang + va) % 360) + 540) % 360 - 180;
           var lit = Math.max(0, Math.cos(wd * Math.PI / 180 - 0.2));
-          f.sh.style.opacity = Math.min(0.6, (1 - lit) * 0.7).toFixed(3);
+          f.sh.style.opacity = Math.min(0.6, Math.max(0, (1 - lit) * 0.7 - 0.0139)).toFixed(3); /* minus the face-on baseline, so a flat face matches the background exactly */
         }
+      }
+      /* the colour behind the slats follows whichever face is turned toward you, so no light gaps show at the edges of the logo side */
+      if (strips.length) {
+        var bgNow = strips[strips.length >> 1].ang < -67.5 ? C.faces[1].bg : C.faces[0].bg;
+        if (bgNow !== curBg) { curBg = bgNow; el.style.setProperty('--slat-hero-bg', bgNow); }
       }
       return moved;
     }

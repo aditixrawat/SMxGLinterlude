@@ -8,12 +8,12 @@ img{display:block}
 :root{--burg:#78233A;--butter:#FDF7B3;--crim:#A8002F;--coral:#FFA69E;--cream:#FAF6E3;--ink:#4E1424;--red:#D6303F;--disp:'Big Shoulders Display',Impact,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
 .rule{flex:1;height:1px;background:rgba(253,247,179,.55)}
 .hdr{position:sticky;top:0;z-index:40;background:#65242C;color:var(--butter);border-bottom:1px solid rgba(253,247,179,.14)}
-.hdr__in{max-width:1320px;margin:0 auto;padding:24px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hdr__logo img{height:44px;width:auto}
-/* nav spans the logo's full height: SHOP ALL cap-height sits level with the top of the Hindi matra, CART's baseline level with MADDEN LABS */
-.hdr__nav{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;margin:-.12em 0 -.14em;font-size:14px;line-height:1;text-transform:uppercase}
+.hdr__in{max-width:1320px;margin:0 auto;padding:24px 20px;display:flex;align-items:last baseline;justify-content:space-between;gap:12px}
+.hdr__logo{display:block}.hdr__logo img{display:block;height:44px;width:auto}
+/* Follows the design reference. Logo is 44px tall; measured on the reference, SHOP ALL's baseline sits 42% of the way down the logo and CART's baseline 90% (centred on the STEVE and MADDEN rows). Baselines are locked to the logo, not to font metrics: CART's baseline is aligned to the logo's bottom edge (align-items: last baseline), then the nav is lifted 4.2px (10% of the logo), and line-height 21.2px (the 48% between the two baselines) spaces the lines. The negative bottom margin only trims the line-box space below the text. */
+.hdr__nav{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 -7.2px;position:relative;top:-4.6px;font-size:12px;line-height:21.2px;text-transform:uppercase}
 .hdr__nav a{color:var(--butter)}
-.hdr__cart{display:flex;align-items:center;gap:8px;height:1em;cursor:pointer}
+.hdr__cart{display:flex;align-items:center;gap:8px;cursor:pointer}
 .hdr__nav a:hover,.hdr__cart:hover{font-weight:700}
 .bag{min-width:20px;height:20px;border-radius:10px;border:1px solid rgba(253,247,179,.6);font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 5px;transition:all .25s}
 .bag.on{background:var(--coral);border-color:var(--coral);color:var(--ink)}
@@ -32,7 +32,7 @@ img{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .two{background:var(--butter);padding:clamp(72px,10cqw,128px) 20px}
 .two__in{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:48px clamp(32px,6cqw,96px);align-items:center}
-.taxi{position:relative;aspect-ratio:16/10;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.taxi{position:relative;aspect-ratio:16/10;overflow-x:clip;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .taxi__imgs{width:86%;align-self:center;display:grid;transition:transform .15s linear}
 .taxi__imgs img{grid-area:1/1;width:100%;aspect-ratio:5/2;object-fit:contain;object-position:center bottom}
 .taxi__rule{height:1px;background:rgba(120,35,58,.35)}
@@ -42,6 +42,8 @@ img{display:block}
 .two h2 span{white-space:nowrap}.crim{color:var(--crim)}
 .lead{margin:0;font-size:clamp(17px,1.6cqw,20px);line-height:1.55;text-wrap:pretty}
 .sub{margin:0;font-size:15px;line-height:1.65;color:rgba(78,20,36,.82);text-wrap:pretty}
+/* both intro paragraphs: Helvetica, same weight and colour */
+.lead,.sub{font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;font-weight:400;color:var(--ink)}
 .shop{background:var(--cream);padding:clamp(72px,9cqw,120px) 0 clamp(72px,9cqw,112px)}
 .wrap{max-width:1320px;margin:0 auto;padding:0 20px}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px}
@@ -124,7 +126,7 @@ img{display:block}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.taxi__wm{height:clamp(28px,3.4vw,48px);width:auto;display:block;align-self:center;margin-bottom:6px}
+.taxi__wm{height:clamp(28px,3.4vw,48px);width:auto;display:block;align-self:center;margin-bottom:calc(14px + 1.6%)} /* % is of the taxi block width: keeps the gap above the taxi equal to the gap below it */
 
 /* hero: no logo strip, no frame lines */
 .ag{display:none}
@@ -143,7 +145,15 @@ img{display:block}
 @media(hover:hover){.sil__b:not(.on):hover{background:rgba(120,35,58,.12)}}
 .sil__b:focus-visible{outline:2px solid var(--crim);outline-offset:2px}
 .sil__ic{display:block;width:100%;max-width:88px;aspect-ratio:320/180;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-.grid__empty{grid-column:1/-1;margin:24px 0 0;font-size:14px;line-height:1.6;color:rgba(78,20,36,.75)}
+.grid__empty{grid-column:1/-1;margin:clamp(28px,4cqw,48px) 0 clamp(8px,2cqw,24px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.grid__empty-t{margin:0;font-family:var(--disp);font-weight:900;font-size:clamp(30px,4.2cqw,52px);line-height:.96;color:var(--burg);text-transform:uppercase}
+.grid__empty-d{margin:0;max-width:460px;font-size:15px;line-height:1.6;color:rgba(78,20,36,.8)}
+.grid__empty-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:8px}
+.empty__cta{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:6px 22px 6px 14px;border:0;border-radius:60px;background:var(--burg);color:var(--butter);font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:background .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+.empty__cta .sil__ic{width:52px;max-width:52px;flex:none}
+.empty__cta b{font-size:16px;font-weight:700;transition:transform .2s}
+@media(hover:hover){.empty__cta:hover{background:var(--crim)}.empty__cta:hover b{transform:translateX(3px)}}
+.empty__cta:focus-visible{outline:2px solid var(--crim);outline-offset:3px}
 
 /* ecom photos: full-bleed square; the second angle fades in on hover (devices with a pointer) */
 .card__img.ecom img{left:0;top:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}

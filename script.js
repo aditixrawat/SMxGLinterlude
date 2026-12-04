@@ -55,8 +55,16 @@ function renderTabs(){var w=$('tabs');w.innerHTML='';[['ALL','All'],['WOMEN','Wo
 /* silhouette buttons: tap one to browse that style, tap again to see all */
 var SILS=[['lasya','Lasya · Ballerina','ribbon-flat'],['nivaan','Nivaan · Mule','sneaker-mule'],['reyan','Reyan · Sneaker','crochet-sneaker'],['aanya','Aanya · Ballerina Mule','slingback-flat']],sil=null;
 function renderSil(){var w=$('sils');w.innerHTML='';SILS.forEach(function(s){var b=el('button','sil__b'+(sil===s[0]?' on':''),'<span class="sil__ic" style="--ic:url(assets/silhouettes/'+s[2]+'.svg)"></span>');b.setAttribute('aria-label',s[1]);b.setAttribute('aria-pressed',sil===s[0]?'true':'false');b.title=s[1];b.onclick=function(){sil=sil===s[0]?null:s[0];renderSil();renderGrid()};w.appendChild(b)})}
+/* empty silhouette for the chosen gender: say so, then lead straight to the next silhouette that has pairs */
+function nextSil(){var i=0;SILS.forEach(function(s,n){if(s[0]===sil)i=n});for(var k=1;k<=SILS.length;k++){var s=SILS[(i+k)%SILS.length];if(s[0]!==sil&&VARIANTS.some(function(v){return(tab==='ALL'||v.g===tab)&&v.pid.split('-')[0]===s[0]}))return s}return null}
+function emptyState(){var men=tab==='MEN',w=men?'men':'women',nx=nextSil(),d=el('div','grid__empty');
+ d.innerHTML='<p class="grid__empty-t">'+(men?'The girls got here first.':'The boys got here first.')+'</p><p class="grid__empty-d">No '+w+'\u2019s pairs in this silhouette yet. Find your next favourite in other styles.</p><div class="grid__empty-a"></div>';
+ var a=d.querySelector('.grid__empty-a');
+ if(nx){var b=el('button','empty__cta','<span class="sil__ic" style="--ic:url(assets/silhouettes/'+nx[2]+'.svg)"></span><span>Shop '+w+'\u2019s '+nx[1].replace(' \u00b7 ',' ')+'</span><b aria-hidden="true">\u2192</b>');b.onclick=function(){sil=nx[0];renderSil();renderGrid()};a.appendChild(b)}
+ var all=el('button','link','See all '+w+'\u2019s styles');all.onclick=function(){sil=null;renderSil();renderGrid()};a.appendChild(all);
+ return d}
 function renderGrid(){var g=$('grid');g.innerHTML='';var list=VARIANTS.filter(function(v){return(tab==='ALL'||v.g===tab)&&(!sil||v.pid.split('-')[0]===sil)});
- if(!list.length)g.appendChild(el('p','grid__empty','No pairs in this silhouette for '+(tab==='MEN'?'men':'women')+' yet. Try another style or choose All.'));
+ if(!list.length)g.appendChild(emptyState());
  list.forEach(function(v){
  var a=el('article','card');
  a.innerHTML='<div class="card__img'+(v.ecom?' ecom':'')+'">'+(v.ecom?'<img src="assets/ecom/'+v.file+'-1.jpg" alt="'+v.full+'" loading="lazy" width="1000" height="1000"><img class="alt" src="assets/ecom/'+v.file+'-2.jpg" alt="" loading="lazy" width="1000" height="1000">':'<img src="'+IMG(v.file)+'" alt="'+v.full+'" loading="lazy">')+'</div><div class="card__info"><div class="card__n">'+v.full+'</div><div class="card__p">'+v.price+'</div><div class="card__r"><div class="card__c"><span class="dot" style="background:'+v.hex+'"></span>'+v.colour+'</div><button class="add">Add</button></div></div>';

@@ -1,7 +1,7 @@
 /* MECHANISM styles. Size the hero with --slat-hero-height on the element or a parent. */
 .slat-hero { position: relative; width: 100%; height: var(--slat-hero-height, 100vh); overflow: hidden;
   touch-action: pan-y; /* vertical swipes still scroll the page; horizontal drags drive the slats */
-  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: var(--slat-hero-bg, #5b262a); }
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: var(--slat-hero-bg, #5b262a); transition: background-color .25s; }
 @supports (height: 100svh) { .slat-hero { height: var(--slat-hero-height, 100svh); } }
 @media (hover: hover) and (pointer: fine) { .slat-hero { cursor: ew-resize; } }
 .slat-hero:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
