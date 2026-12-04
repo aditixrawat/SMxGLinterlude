@@ -63,7 +63,7 @@
         var st = strips[i], tgt = -45;
         if (mx !== null) { tgt = -45 - kk * (kk > 0 ? SWING_FULL : SWING); if (kk > 0) tgt -= kk * Math.atan((st.cx - vw / 2) / PERSP) * 180 / Math.PI; }
         var d = mx === null ? 0.5 : Math.abs(st.cx - mx) / vw;
-        st.vel = st.vel * DAMP + (tgt - st.ang) * STIFF * (1 - WAVE * d);
+        st.vel = st.vel * (gyro ? 0.47 : DAMP) + (tgt - st.ang) * (gyro ? 0.07 : STIFF) * (1 - WAVE * d); /* tilt: damped so it settles smoothly, no bounce */
         if (reduce) { st.ang = tgt; st.vel = 0; } else st.ang += st.vel;
         if (Math.abs(st.vel) > 0.005 || Math.abs(tgt - st.ang) > 0.05) moved = true;
         st.el.style.transform = 'rotateY(' + st.ang.toFixed(2) + 'deg)';
@@ -109,20 +109,26 @@
       }
     };
     /* Gyroscope: left/right tilt (gamma) steers the slats on touch devices. */
-    var TILT_RANGE = 25, lx = null;
+    /* Tilt: the angle you first hold the phone at becomes the centre (both faces half turned). Tilt left to turn the logo
+       toward you, right for An Ode to India. TILT_RANGE is how far (degrees) from the centre gives the full turn. */
+    var TILT_RANGE = 14, g0 = null, gs = null;
     var onTilt = function (e) {
       if (e.gamma === null || e.gamma === undefined) return;
       var o = (root.screen && root.screen.orientation && root.screen.orientation.angle);
       if (o === undefined || o === null) o = root.orientation || 0;
       var g = o === 90 ? -e.beta : (o === -90 || o === 270) ? e.beta : e.gamma;
       if (g === null || g === undefined) return;
-      var x = vw * (0.5 + clamp(g / TILT_RANGE, -1, 1) * 0.5);
-      lx = lx === null ? x : lx + (x - lx) * 0.25; /* low-pass filter: removes sensor jitter */
-      gyro = true; setX(lx);
+      if (gs === null) { gs = g; g0 = g; } else gs += (g - gs) * 0.18; /* low-pass filter: removes sensor jitter */
+      g0 += (gs - g0) * 0.0008; /* the centre follows a new resting pose very slowly (about 20 s) */
+      var u = clamp(-(gs - g0) / TILT_RANGE, -1, 1); /* tilt left: positive = logo */
+      var e2 = u * (2 - Math.abs(u)); /* ease-out: responsive near the centre, soft at the ends */
+      gyro = true; setX(vw * (0.5 + e2 / 3)); /* mx maps to the swing in step() */
     };
+    var onRotate = function () { g0 = null; gs = null; }; /* new screen orientation: set a new centre */
     var tiltOn = false, tiltAsked = false;
+    root.addEventListener('orientationchange', onRotate);
     var coarse = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches);
-    function startTilt() { if (tiltOn) return; tiltOn = true; root.addEventListener('deviceorientation', onTilt); }
+    function startTilt() { if (tiltOn) return; tiltOn = true; g0 = null; gs = null; root.addEventListener('deviceorientation', onTilt); }
     /* the permission prompt + button are iOS-only; Android never shows them */
     var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (!/Android/.test(navigator.userAgent) && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var needsPerm = isIOS && !!(root.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function');
@@ -166,7 +172,7 @@
 
     return { el: el, destroy: function () {
       dead = true; ro.disconnect(); io.disconnect();
-      root.removeEventListener('deviceorientation', onTilt); cleanup(); hideBtn(); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onKey);
+      root.removeEventListener('deviceorientation', onTilt); root.removeEventListener('orientationchange', onRotate); cleanup(); hideBtn(); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onKey);
       stage.remove();
     } };
   }
