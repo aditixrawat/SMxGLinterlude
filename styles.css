@@ -179,3 +179,43 @@ img{display:block}
 .card .card__r{margin-top:0}
 }
 
+
+/* quick-add + image slider, modelled on gullylabs.com collection cards.
+   Desktop: hover left/right half of the photo to slide between its two shots (dots rise in); size pills fade in bottom-left.
+   Phone: a + button bottom-right opens the pills (tap away to close). */
+.card__img.ecom .slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.slide.s2{transform:translateX(100%);visibility:hidden}
+.zones{position:absolute;inset:0;display:none;grid-template-columns:1fr 1fr;z-index:3}
+.zones span{cursor:pointer}
+.dots{position:absolute;left:50%;bottom:-26px;z-index:4;display:none;align-items:center;gap:12px;padding:5px 25px;background:#fff;border-radius:100px;pointer-events:none;transform:translateX(-50%);transition:bottom .45s}
+.dots i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#000;transition:.25s}
+.dots i.d1{width:8px;height:8px;flex-basis:8px;background:transparent;border:2px solid #000}
+.pills{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap-reverse;gap:4px;padding:0 6px 6px;z-index:6;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.pill{pointer-events:auto;min-width:36px;height:auto;padding:9px 14px;border-radius:999px;border:1px solid rgba(120,35,58,.7);background:#fff;color:var(--burg);font:600 13px/1 Helvetica,Arial,sans-serif;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s}
+.pill:hover,.pill:focus-visible{background:var(--burg);color:#fff;outline:none}
+@media(hover:hover) and (pointer:fine) and (min-width:769px){
+ .zones,.dots{display:grid}.dots{display:flex}
+ .card:hover .pills,.pills:focus-within{opacity:1;transform:none}
+ .card:hover .dots{bottom:6px}
+ .card:hover .pills{bottom:34px}
+ .card__img:has(.zr:hover) .s1{transform:translateX(-100%)}
+ .card__img:has(.zr:hover) .s2{transform:none;visibility:visible}
+ .card__img:has(.zr:hover) .d1{width:6px;height:6px;flex-basis:6px;border:0;background:#000}
+ .card__img:has(.zr:hover) .d2{width:8px;height:8px;flex-basis:8px;background:transparent;border:2px solid #000}
+ .card__img .pills{pointer-events:none}
+}
+@media(max-width:768px),(hover:none){
+ .pills{display:flex;opacity:0;visibility:hidden;transform:none;transition:none;padding-right:6px}
+ .card__img.size-active .pills{opacity:1;visibility:visible}
+}
+
+.card__img.size-active .pills{opacity:1;visibility:visible;transform:none;bottom:34px}
+@media(max-width:768px),(hover:none){.card__img.size-active .pills{bottom:0}}
+
+/* nudge: when ADD is pressed the sizes hop in a quick wave so it's clear they are the next tap */
+@keyframes pill-hop{0%{transform:none}30%{transform:translateY(-4px)}55%{transform:translateY(0)}72%{transform:translateY(-1.5px)}100%{transform:none}}
+@keyframes pill-ring{0%{box-shadow:0 0 0 0 rgba(120,35,58,.3)}100%{box-shadow:0 0 0 6px rgba(120,35,58,0)}}
+.pills.nudge .pill{animation:pill-hop .55s ease-out both,pill-ring .8s ease-out both}
+.pills.nudge .pill:nth-child(2){animation-delay:.04s}.pills.nudge .pill:nth-child(3){animation-delay:.08s}.pills.nudge .pill:nth-child(4){animation-delay:.12s}.pills.nudge .pill:nth-child(5){animation-delay:.16s}.pills.nudge .pill:nth-child(6){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){.pills.nudge .pill{animation:none}}

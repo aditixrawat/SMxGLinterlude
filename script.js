@@ -67,8 +67,10 @@ function renderGrid(){var g=$('grid');g.innerHTML='';var list=VARIANTS.filter(fu
  if(!list.length)g.appendChild(emptyState());
  list.forEach(function(v){
  var a=el('article','card');
- a.innerHTML='<div class="card__img'+(v.ecom?' ecom':'')+'">'+(v.ecom?'<img src="assets/ecom/'+v.file+'-1.jpg" alt="'+v.full+', '+v.colour+'" loading="lazy" width="1000" height="1000"><img class="alt" src="assets/ecom/'+v.file+'-2.jpg" alt="" loading="lazy" width="1000" height="1000">':'<img src="'+IMG(v.file)+'" alt="'+v.full+', '+v.colour+'" loading="lazy">')+'</div><div class="card__info"><div class="card__n">'+v.full+'</div><div class="card__p">'+v.price+'</div><div class="card__r"><div class="card__c"><span class="dot" style="background:'+v.hex+'"></span>'+v.colour+'</div><button class="add" aria-label="Add '+v.full.replace(/"/g,'')+', '+v.colour+', to bag">Add</button></div></div>';
- a.querySelector('.add').onclick=function(){openQuick(v)};g.appendChild(a)})}
+ a.innerHTML='<div class="card__img'+(v.ecom?' ecom':'')+'">'+(v.ecom?'<div class="slides"><div class="slide s1"><img src="assets/ecom/'+v.file+'-1.jpg" alt="'+v.full+', '+v.colour+'" loading="lazy" width="1000" height="1000"></div><div class="slide s2"><img src="assets/ecom/'+v.file+'-2.jpg" alt="" loading="lazy" width="1000" height="1000"></div></div><div class="zones" aria-hidden="true"><span class="zl"></span><span class="zr"></span></div><div class="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i></div>':'<img src="'+IMG(v.file)+'" alt="'+v.full+', '+v.colour+'" loading="lazy">')+'<div class="pills" role="group" aria-label="Quick add, select a size"></div></div><div class="card__info"><div class="card__n">'+v.full+'</div><div class="card__p">'+v.price+'</div><div class="card__r"><div class="card__c"><span class="dot" style="background:'+v.hex+'"></span>'+v.colour+'</div><button class="add" aria-label="Add '+v.full.replace(/"/g,'')+', '+v.colour+', to bag">Add</button></div></div>';
+ var pl=a.querySelector('.pills');(v.g==='MEN'?M:W).forEach(function(z){var p=el('button','pill',z.replace('UK',''));p.setAttribute('aria-label','Add size '+z+' to bag');p.onclick=function(e){e.stopPropagation();addToBag(v,z)};pl.appendChild(p)});
+ var ci=a.querySelector('.card__img'),ab=a.querySelector('.add');
+ ab.onclick=function(e){e.stopPropagation();var on=!ci.classList.contains('size-active');document.querySelectorAll('.card__img.size-active').forEach(function(x){x.classList.remove('size-active')});ci.classList.toggle('size-active',on);ab.setAttribute('aria-expanded',on);if(on){pl.classList.remove('nudge');void pl.offsetWidth;pl.classList.add('nudge');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}};g.appendChild(a)})}
 renderTabs();renderSil();renderGrid();
 
 /* craft */
@@ -84,7 +86,9 @@ var LOOK_BLUR={};
 FAQS.forEach(function(f,i){var d=el('div','fq'+(i===0?' open':''));d.innerHTML='<button><span>'+f.q+'</span><b>'+(i===0?'−':'+')+'</b></button><p>'+f.a+'</p>';d.querySelector('button').onclick=function(){var o=d.classList.contains('open');document.querySelectorAll('.fq').forEach(function(x){x.classList.remove('open');x.querySelector('b').textContent='+'});if(!o){d.classList.add('open');d.querySelector('b').textContent='−'}};$('faq').appendChild(d)});
 
 /* quick add */
-function openQuick(v){quick=v;$('qName').textContent=v.full;$('qMeta').textContent=v.colour+' · '+v.price;var s=$('sizes');s.innerHTML='';(v.g==='MEN'?M:W).forEach(function(z){var b=el('button','',z);b.onclick=function(){cart++;var bg=$('bag');bg.textContent=cart;bg.classList.add('on');closeQuick();toast('Added '+v.full+' · '+v.colour+', '+z)};s.appendChild(b)});$('sheet').classList.add('on');$('qScrim').classList.add('on')}
+function openQuick(v){quick=v;$('qName').textContent=v.full;$('qMeta').textContent=v.colour+' · '+v.price;var s=$('sizes');s.innerHTML='';(v.g==='MEN'?M:W).forEach(function(z){var b=el('button','',z);b.onclick=function(){closeQuick();addToBag(v,z)};s.appendChild(b)});$('sheet').classList.add('on');$('qScrim').classList.add('on')}
+document.addEventListener('click',function(e){if(!e.target.closest||e.target.closest('.pills'))return;document.querySelectorAll('.card__img.size-active').forEach(function(x){x.classList.remove('size-active')})});
+function addToBag(v,z){cart++;var bg=$('bag');bg.textContent=cart;bg.classList.add('on');toast('Added '+v.full+' · '+v.colour+', '+z)}
 function closeQuick(){$('sheet').classList.remove('on');$('qScrim').classList.remove('on')}
 $('qClose').onclick=closeQuick;$('qScrim').onclick=closeQuick;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2400)}
