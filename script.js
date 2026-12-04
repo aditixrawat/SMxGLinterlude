@@ -74,9 +74,11 @@ renderTabs();renderSil();renderGrid();
 /* craft */
 CRAFT.forEach(function(c){var a=el('article','cc');a.innerHTML='<div class="cc__img'+(c.src?' photo':'')+'"><img src="'+(c.src||IMG(c.img))+'" alt="'+c.t+'" loading="lazy" style="object-position:'+c.origin+';transform:scale('+c.zoom+');transform-origin:'+c.origin+'"></div><div class="cc__t"><div class="cc__n">'+c.n+' / 03</div><div class="cc__h">'+c.t+'</div><div class="cc__d">'+c.d+'</div></div>';$('craft').appendChild(a)});
 
-/* lookbook: a tile uses its entry in LOOK_SRC when it has one, otherwise assets/lookbook/look-N.jpg (drop an image in for look 4) */
-var LOOK_SRC={1:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360356838-7dplx.jpg?v=1796360',2:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360796917-nerra.jpg?v=1796360800',3:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796361046390-jhtx4.jpg?v=1796361049'};
-[1,2,3,4].forEach(function(i){var t=el('div','look__t');var im=new Image();im.alt='Look 0'+i;im.onload=function(){t.appendChild(im)};im.src=LOOK_SRC[i]||'assets/lookbook/look-'+i+'.jpg';$('look').appendChild(t)});
+/* lookbook: a tile uses its entry in LOOK_SRC when it has one, otherwise assets/lookbook/look-N.jpg (look 3 is assets/lookbook/look-3.jpg) */
+var LOOK_SRC={1:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360356838-7dplx.jpg?v=1796360',2:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360796917-nerra.jpg?v=1796360800',4:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796361915649-gsy37.jpg?v=1796361919'};
+/* a soft blur over a spot on a tile (x, y, size as % of the tile): e.g. to hide a watermark; none needed right now */
+var LOOK_BLUR={};
+[1,2,3,4].forEach(function(i){var t=el('div','look__t');var bl=LOOK_BLUR[i];if(bl){t.classList.add('blur-spot');t.style.setProperty('--bx',bl.x+'%');t.style.setProperty('--by',bl.y+'%');t.style.setProperty('--bs',bl.s+'%')}var im=new Image();im.alt='Look 0'+i;im.onload=function(){t.appendChild(im)};im.src=LOOK_SRC[i]||'assets/lookbook/look-'+i+'.jpg';$('look').appendChild(t)});
 
 /* faq */
 FAQS.forEach(function(f,i){var d=el('div','fq'+(i===0?' open':''));d.innerHTML='<button><span>'+f.q+'</span><b>'+(i===0?'−':'+')+'</b></button><p>'+f.a+'</p>';d.querySelector('button').onclick=function(){var o=d.classList.contains('open');document.querySelectorAll('.fq').forEach(function(x){x.classList.remove('open');x.querySelector('b').textContent='+'});if(!o){d.classList.add('open');d.querySelector('b').textContent='−'}};$('faq').appendChild(d)});
