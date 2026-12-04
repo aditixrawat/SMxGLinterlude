@@ -74,8 +74,8 @@ renderTabs();renderSil();renderGrid();
 /* craft */
 CRAFT.forEach(function(c){var a=el('article','cc');a.innerHTML='<div class="cc__img'+(c.src?' photo':'')+'"><img src="'+(c.src||IMG(c.img))+'" alt="'+c.t+'" loading="lazy" style="object-position:'+c.origin+';transform:scale('+c.zoom+');transform-origin:'+c.origin+'"></div><div class="cc__t"><div class="cc__n">'+c.n+' / 03</div><div class="cc__h">'+c.t+'</div><div class="cc__d">'+c.d+'</div></div>';$('craft').appendChild(a)});
 
-/* lookbook: a tile uses its entry in LOOK_SRC when it has one, otherwise assets/lookbook/look-N.jpg (drop images in for looks 2-4) */
-var LOOK_SRC={1:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360356838-7dplx.jpg?v=1796360'};
+/* lookbook: a tile uses its entry in LOOK_SRC when it has one, otherwise assets/lookbook/look-N.jpg (drop an image in for look 4) */
+var LOOK_SRC={1:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360356838-7dplx.jpg?v=1796360',2:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796360796917-nerra.jpg?v=1796360800',3:'https://cdn.shopify.com/s/files/1/0693/2385/0012/files/simple-other-1796361046390-jhtx4.jpg?v=1796361049'};
 [1,2,3,4].forEach(function(i){var t=el('div','look__t');var im=new Image();im.alt='Look 0'+i;im.onload=function(){t.appendChild(im)};im.src=LOOK_SRC[i]||'assets/lookbook/look-'+i+'.jpg';$('look').appendChild(t)});
 
 /* faq */
