@@ -42,7 +42,7 @@ var SHEET={
  'aanya-chalk':{c:'Cream',p:'₹10,999',n:'Gully Labs X Steve Madden - AANYA For Women ( Black )'},
  'aanya-champagne':{c:'Champagne',p:'₹10,999',n:'Gully Labs X Steve Madden - AANYA For Women ( Champagne )'}
 };
-var VARIANTS=[];PRODUCTS.forEach(function(p){p.colours.forEach(function(c){var d=SHEET[c[2]]||{};VARIANTS.push({key:p.id+'-'+c[2],pid:p.id,name:p.name,type:p.type,g:p.g,colour:d.c||c[0],hex:c[1],file:c[2],price:d.p||PRICE,full:(d.n||p.name).replace(/\s*\([^)]*\)\s*$/,''),ecom:c[2]!=='lasya-butter'})})});
+var VARIANTS=[];PRODUCTS.forEach(function(p){p.colours.forEach(function(c){var d=SHEET[c[2]]||{};VARIANTS.push({key:p.id+'-'+c[2],pid:p.id,name:p.name,type:p.type,g:p.g,colour:d.c||c[0],hex:c[1],file:c[2],price:d.p||PRICE,full:(d.n||p.name).replace(/\s*\([^)]*\)\s*$/,''),ecom:true})})});
 var $=function(id){return document.getElementById(id)};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 var tab='ALL',chartG='WOMEN',quick=null,cart=0,toastT;
